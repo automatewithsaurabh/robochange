@@ -96,12 +96,12 @@ Xia et al.~\cite{xia2023autonomous} let LLM agents plan and execute operations o
 These works generate new programs for research platforms; we study edits to an industrial program that already runs a cell.
 Two RAPID studies are closest to ours.
 Fares and Herbold~\cite{fares2025rapid} used a locally hosted LLM with few shot prompts to make three kinds of modification to an integrator's RAPID routines, and checked the results with a rule based validator of which parts changed.
-Zhou et al.~\cite{zhou2026mcp} grounded RAPID generation in retrieved documentation and connected the model to a robot simulator, using its diagnostics to correct programs. They report that simulation exposes failures that static checks miss.
+Zhou et al.~\cite{zhou2026mcp} grounded RAPID generation in retrieved documentation and connected the model to a robot simulator, using its diagnostics to correct programs. In their experiments, running a program in the simulator caught errors that no static check had found.
 Neither study measures safety against an independent judge, refusals, or the behaviour of I/O handshakes across cycles.
 
 \paragraph*{LLMs that write control logic}
 Koziolek et al.~\cite{koziolek2023chatgpt} explored generation of IEC~61131 Part~3 code with a chat model. LLM4PLC~\cite{fakih2024llm4plc} and Agents4PLC~\cite{liu2024agents4plc} added compilers and model checkers to a loop that generates, verifies and repairs.
-PLCWorld~\cite{kim2026plcworld} evaluates generated PLC programs in closed loop plant simulation and reports task success separately from observed safety violations.
+PLCWorld~\cite{kim2026plcworld} runs each generated PLC program against a simulated plant and scores task success and observed safety violations as separate outcomes.
 CycleBench~\cite{chen2026cyclebench} compares a generated program with a reference program after every scan and finds that comparing only every fifth scan misses about a fifth of the behavioural failures, evidence from PLC code that what a check observes over time decides what it catches. SemaPLC~\cite{tu2026semaplc} lets an agent finish only when recorded compile and runtime checks pass, and discards those verdicts after any further edit.
 Iscan~\cite{iscan2026commissioning} separates a frozen language model, used only to propose candidates, from an external gate that holds release authority in mechatronic commissioning; we adopt the same division of authority.
 Our work differs in three ways. It edits robot programs rather than writing PLC logic. It isolates the effect of \emph{what the gate observes}, one cycle or several, under a paired design and with an exhaustive mutation analysis, and it states when a bounded number of cycles is exhaustive rather than comparing against a reference program. And it measures refusals as an outcome.
