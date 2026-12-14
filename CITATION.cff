@@ -8,6 +8,7 @@ authors:
     email: saurabhahire11@gmail.com
 date-released: 2026-12-14
 license: MIT
+doi: 10.5281/zenodo.25174880
 repository-code: "https://github.com/automatewithsaurabh/robochange"
 preferred-citation:
   type: article
@@ -16,3 +17,6 @@ preferred-citation:
     - family-names: Ahire
       given-names: Saurabh
   year: 2026
+  doi: 10.5281/zenodo.25174880
+  publisher:
+    name: Zenodo
