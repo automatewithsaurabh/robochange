@@ -15,6 +15,7 @@ from pathlib import Path
 import matplotlib
 
 matplotlib.use("Agg")
+matplotlib.rcParams.update({"pdf.fonttype": 42, "ps.fonttype": 42})   # TrueType, not Type 3 (IEEE PDF checks)
 import matplotlib.pyplot as plt                         # noqa: E402
 
 RESULTS = Path(__file__).resolve().parents[1] / "benchmark" / "results" / "rcgen"

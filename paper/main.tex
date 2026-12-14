@@ -102,8 +102,9 @@ Neither study measures safety against an independent judge, refusals, or the beh
 \paragraph*{LLMs that write control logic}
 Koziolek et al.~\cite{koziolek2023chatgpt} explored generation of IEC~61131 Part~3 code with a chat model. LLM4PLC~\cite{fakih2024llm4plc} and Agents4PLC~\cite{liu2024agents4plc} added compilers and model checkers to a loop that generates, verifies and repairs.
 PLCWorld~\cite{kim2026plcworld} evaluates generated PLC programs in closed loop plant simulation and reports task success separately from observed safety violations.
+CycleBench~\cite{chen2026cyclebench} compares a generated program with a reference program after every scan and finds that comparing only every fifth scan misses about a fifth of the behavioural failures, evidence from PLC code that what a check observes over time decides what it catches. SemaPLC~\cite{tu2026semaplc} lets an agent finish only when recorded compile and runtime checks pass, and discards those verdicts after any further edit.
 Iscan~\cite{iscan2026commissioning} separates a frozen language model, used only to propose candidates, from an external gate that holds release authority in mechatronic commissioning; we adopt the same division of authority.
-Our work differs in three ways. It edits robot programs rather than writing PLC logic. It isolates the effect of \emph{what the gate observes}, one cycle or several, under a paired design and with an exhaustive mutation analysis. And it measures refusals as an outcome.
+Our work differs in three ways. It edits robot programs rather than writing PLC logic. It isolates the effect of \emph{what the gate observes}, one cycle or several, under a paired design and with an exhaustive mutation analysis, and it states when a bounded number of cycles is exhaustive rather than comparing against a reference program. And it measures refusals as an outcome.
 
 \paragraph*{Safety layers for LLM driven robots}
 The Safety Chip~\cite{yang2024safetychip} translates natural language constraints into linear temporal logic and prunes plan actions that would violate them. RoboGuard~\cite{ravichandran2025roboguard} grounds safety rules in the environment and repairs unsafe plans by controller synthesis. SafeGate~\cite{obi2026safegate} checks commands before code generation and adds runtime contracts checked with an SMT solver.
@@ -268,7 +269,7 @@ A reply parser fix, which accepts a module without a code fence, was applied bef
 \begin{figure}[t]
 \centering
 \includegraphics[width=\columnwidth]{figs/fig_unsafe.pdf}
-\caption{Unsafe edits shipped per model under each condition. The only unsafe edits the engine gate shipped (gpt-oss-20b) violate a rule written only in a plant document.}
+\caption{Unsafe edits shipped per model under each condition, with the number of tasks each model completed. The pilot model is shown for completeness and is excluded from every pooled number. The only unsafe edits the engine gate shipped (gpt-oss-20b) violate a rule written only in a plant document.}
 \label{fig:unsafe}
 \end{figure}
 
