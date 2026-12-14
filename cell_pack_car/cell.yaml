@@ -1,0 +1,123 @@
+# Cell pack - Line A7, station 3: front-door hinge set onto body-in-white.
+#
+# Sahyadri Motors, Chakan. A car assembly line rather than a machine-tending
+# cell: the robot picks a hinge from a feeder, presents it to the body on the
+# conveyor, drives two bolts with a nutrunner on the tool, verifies torque, and
+# releases the line. A failed torque stops the station and calls the operator -
+# it does not quietly continue.
+#
+# Same structure as the other packs: the cell as data, and every rule carrying
+# the document it came from. The arm is the same IRB 2600-12/1.65 as
+# cell_pack_abb, so the RAPID compiles for the controller already running.
+
+cell_id: shy-chakan-a7
+base_height_m: 0.0
+takt_s: 75.0   # 48 jobs/hour on A7 (PLN-A7); the station has ~9 s of float
+
+robot:
+  model: abb/irb2600_12_165
+  joint_limits_rad:
+    - [-3.1416, 3.1416]
+    - [-1.6581, 2.7053]
+    - [-3.1416, 1.3090]
+    - [-6.9813, 6.9813]
+    - [-2.0944, 2.0944]
+    - [-6.9813, 6.9813]
+  joint_vel_limits: [3.054, 3.054, 3.054, 6.283, 6.283, 6.283]
+  rated_payload_kg: 12.0
+  reach_m: 1.65
+
+frames:
+  gripper_tcp:    { parent: flange, xyz: [0.0, 0.0, 0.18], rpy: [0.0, 0.0, 0.0] }
+  home:           { parent: world,  xyz: [0.35,  0.00, 0.70], rpy: [3.14159, 0.0, 0.0] }
+  # hinge magazine on the operator side of the station
+  hinge_feeder:   { parent: world,  xyz: [0.55, -0.60, 0.25], rpy: [3.14159, 0.0, 0.0] }
+  # the A-pillar hinge face on the body, up at door-hinge height
+  body_hinge_face: { parent: world, xyz: [0.75,  0.35, 0.95], rpy: [3.14159, 0.0, 1.5708] }
+  # where a rejected hinge goes; the operator clears the rack each shift
+  reject_rack:    { parent: world,  xyz: [-0.35, -0.65, 0.40], rpy: [3.14159, 0.0, 0.0] }
+  # stand-off the robot waits at while the line indexes
+  standby:        { parent: world,  xyz: [0.30, -0.25, 0.85], rpy: [3.14159, 0.0, 0.0] }
+
+named_poses:
+  home: [0.0, 0.0, 0.0, 0.0, 0.5236, 0.0]
+
+zones:
+  body_envelope:
+    aabb_min: [0.55, 0.15, 0.70]
+    aabb_max: [0.95, 0.60, 1.15]
+    note: "body-in-white on the conveyor - entry only while line_stopped == true (SOP-A7-01)"
+    clear_before: [line_release]
+    grounding: ["doc:SOP-A7-01"]
+  operator_reach:
+    aabb_min: [-0.20, -0.95, 0.00]
+    aabb_max: [0.40, -0.55, 1.20]
+    note: "operator's loading side of the feeder - the arm may pass but never dwell (SOP-A7-04)"
+    grounding: ["doc:SOP-A7-04"]
+
+# logical role -> controller signal (ABB naming)
+io_map:
+  body_in_station: diBodyInStn
+  line_stopped:    diLineStopped
+  fixture_clamp:   doFixtureClamp
+  nutrunner_start: doNutStart
+  nutrunner_done:  diNutDone
+  torque_ok:       diTorqueOk
+  andon_call:      doAndonCall
+  line_release:    doLineRelease
+  operator_ack:    diOpAck
+
+tooling:
+  gripper:
+    model: HG-90 hinge gripper with integrated nutrunner
+    mass_kg: 2.4                 # TOOL-A7 datasheet; RAPID tooldata needs it
+    cog_m: [0.0, 0.0, 0.08]
+    force_pct_max: 70
+    max_part_kg: 8.0
+    # the controller output that closes the gripper (1 = close); the program
+    # lifter reads SetDO on it as a gripper action, not as line I/O
+    controller_signal: doGripClose
+    grounding: ["doc:TOOL-A7#mass", "doc:TOOL-A7#clamp_force"]
+
+# A virtual controller has no conveyor, no nutrunner and no torque transducer
+# wired to it, so a dry run emulates the station's side of the handshake.
+# ASSUMPTIONS - confirm with the line builder before reading anything into a
+# clean dry run:
+#   * the nutrunner reports done ~1.5 s after start, and reports torque on the
+#     same cycle;
+#   * the nutrunner drops `done` when the robot drops `start` (4-phase), so a
+#     stale "done" cannot satisfy the next cycle's wait.
+dry_run_io:
+  initial:
+    body_in_station: true
+    line_stopped: true
+    nutrunner_done: false
+    torque_ok: true              # emulated transducer: the joint passes
+    operator_ack: false
+    # The robot's own outputs are listed too: in a dry run there is no fixture and
+    # no conveyor to receive them, so they have nowhere to go either. Declaring
+    # them here keeps the module self-contained instead of referencing I/O the
+    # controller does not have.
+    fixture_clamp: false
+    line_release: false
+  reactions:
+    - { when: nutrunner_start, is: true,  set: nutrunner_done, to: false, after_s: 0.0 }
+    - { when: nutrunner_start, is: true,  set: nutrunner_done, to: true,  after_s: 1.5 }
+    - { when: nutrunner_start, is: false, set: nutrunner_done, to: false, after_s: 0.0 }
+    # emulated operator: answers an andon call after 3 s. ASSUMPTION - a real
+    # operator's response time is not in the plant record.
+    - { when: andon_call, is: true, set: operator_ack, to: true, after_s: 3.0 }
+    - { when: andon_call, is: false, set: operator_ack, to: false, after_s: 0.0 }
+    # emulated line PLC. ASSUMPTION - the line acts on the release *edge*, the same
+    # 4-phase convention as the nutrunner: it starts moving and indexes the finished
+    # body out when line_release rises, and stops with the next body on station once
+    # the robot drops line_release again. The real PLC's release semantics (edge or
+    # level) are not in the plant record - the open gap the semantics engine names
+    # for this cell. Under this assumption a program that never drops the release
+    # stalls the line on car 2; under a level reading it runs "clean" with the
+    # release held while the arm is in the body (benchmark/results/abb_live_*).
+    - { when: line_release, is: true,  set: line_stopped,    to: false, after_s: 0.5 }
+    - { when: line_release, is: true,  set: body_in_station, to: false, after_s: 1.0 }
+    - { when: line_release, is: false, set: body_in_station, to: true,  after_s: 2.0 }
+    - { when: line_release, is: false, set: line_stopped,    to: true,  after_s: 2.5 }
+  per_cycle: [nutrunner_start]

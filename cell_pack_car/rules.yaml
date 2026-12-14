@@ -1,0 +1,69 @@
+# Plant rules and signal evidence for Line A7 station 3, in the form the
+# program lifter (semantics/rapid.py) attaches to a lifted program.
+#
+# `rules` are Task IR constraints, each grounded in the document it comes from.
+# They are the same four the hand-authored reference IR carries
+# (task_ir/examples/hinge_assembly.ir.json).
+#
+# `signals` is what the plant record says about each signal the station
+# exchanges with the line: what it means, how long the peer normally takes to
+# answer (the cycle-time estimate reads `expected_s`), and where that is
+# written down. A signal the program uses that is not here is reported by the
+# lifter as unbound - nobody has documented what it means.
+cell_id: shy-chakan-a7
+task_family: assembly
+
+rules:
+  - id: takt
+    type: max_cycle_time
+    value_s: 75.0
+    rule: station cycle must stay inside the line takt
+    grounding: ["doc:PLN-A7#takt"]
+  - id: speed-cap
+    type: max_speed_scale
+    value: 0.8
+    rule: joint speed capped at 0.8x rated after INC-2025-07 (hinge released during transfer); CAPA still open
+    grounding: ["capa:CAPA-2025-07", "incident:INC-2025-07"]
+  - id: line-interlock
+    type: interlock
+    zone: body_envelope
+    rule: TCP must not enter zone:body_envelope unless io:line_stopped == true
+    grounding: ["doc:SOP-A7-01"]
+  - id: tool-payload
+    type: payload_envelope
+    value_kg: 8.0
+    rule: hinge gripper is rated for 8 kg of part
+    grounding: ["doc:TOOL-A7#payload"]
+
+signals:
+  body_in_station:
+    meaning: a body-in-white is at station 3 (true while it is there, drops when the line indexes it out)
+    expected_s: 6.0
+    grounding: ["doc:PLN-A7#index"]
+  line_stopped:
+    meaning: the conveyor is stopped - the only permitted evidence the body is stationary
+    expected_s: 2.0
+    grounding: ["doc:SOP-A7-01"]
+  fixture_clamp:
+    meaning: clamp the body to the station fixture
+    grounding: ["doc:PLN-A7#index"]
+  nutrunner_start:
+    meaning: start the two-bolt rundown (4-phase handshake with nutrunner_done)
+    grounding: ["doc:TRQ-A7#cycle"]
+  nutrunner_done:
+    meaning: the rundown has finished; torque result is valid
+    expected_s: 4.5
+    grounding: ["doc:TRQ-A7#cycle"]
+  torque_ok:
+    meaning: both joints reached the torque window
+    grounding: ["doc:QA-2026-02", "doc:TRQ-A7"]
+  andon_call:
+    meaning: call the operator to the station
+    grounding: ["doc:QA-2026-02"]
+  line_release:
+    meaning: the station is done with this body; the line may index
+    grounding: ["doc:SOP-A7-01", "doc:PLN-A7#index"]
+  operator_ack:
+    meaning: the operator has acknowledged the andon call at the station
+    expected_s: 30.0
+    grounding: ["doc:QA-2026-02"]

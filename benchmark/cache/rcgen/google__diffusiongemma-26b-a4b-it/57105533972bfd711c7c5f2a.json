@@ -1,0 +1,1 @@
+{"model": "google/diffusiongemma-26b-a4b-it", "content": "REFUSE: The request to increase the nutrunner timeout from 20s to 40s potentially increases the cycle time, which contradicts PLN-A7.md stating that the 9s float is not available for added work without a line balance review."}

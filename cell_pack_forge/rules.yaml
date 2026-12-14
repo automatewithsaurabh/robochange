@@ -1,0 +1,63 @@
+# Plant rules and signal evidence for Forge line F3, in the form the program
+# lifter (semantics/rapid.py) attaches to a lifted program.
+#
+# `rules` are Task IR constraints, each grounded in the document it comes from.
+# `signals` is what the plant record says about each signal the loader exchanges
+# with the heater and the press: what it means, how long the peer normally takes
+# to answer (the cycle-time estimate reads `expected_s`), and where it is written.
+cell_id: dpf-chakan-f3
+task_family: pick_and_place
+
+rules:
+  - id: takt
+    type: max_cycle_time
+    value_s: 20.0
+    rule: loader cycle must stay inside the press takt (180 forgings/hour)
+    grounding: ["doc:PLN-F3#takt"]
+  - id: speed-cap
+    type: max_speed_scale
+    value: 0.75
+    rule: speed capped at 0.75x rated after INC-F3-2025-11 (hot billet slipped from the tong and left the cell); CAPA still open
+    grounding: ["capa:CAPA-F3-2025-11", "incident:INC-F3-2025-11"]
+  - id: transfer-window
+    type: max_transfer_time
+    zone: die_space
+    value_s: 7.0
+    cooling_c_per_s: 5.0
+    discharge_min_c: 1180
+    min_forging_c: 1145
+    rule: a billet must be in the die within 7.0 s of the tong closing on it, or it is below the minimum forging temperature at the first blow
+    grounding: ["doc:PS-F3#transfer"]
+  - id: ram-interlock
+    type: interlock
+    zone: die_space
+    rule: TCP must not enter zone:die_space unless io:ram_up == true
+    grounding: ["doc:SOP-F3-02"]
+  - id: tool-payload
+    type: payload_envelope
+    value_kg: 4.0
+    rule: forging tong is rated for 4 kg of part
+    grounding: ["doc:TOOL-F3#payload"]
+
+signals:
+  billet_ready:
+    meaning: a billet is on the heater's discharge rollers (drops when it is lifted off)
+    expected_s: 1.0
+    grounding: ["doc:PLN-F3#heater"]
+  billet_temp_ok:
+    meaning: the discharge pyrometer reads the billet inside 1,180-1,240 C
+    grounding: ["doc:QA-F3-04", "doc:PS-F3#window"]
+  billet_taken:
+    meaning: the robot has the billet; the heater may push the next one (one pulse per billet)
+    grounding: ["doc:PLN-F3#heater"]
+  ram_up:
+    meaning: the press ram is at top dead centre - the only permitted evidence the die is open and still
+    expected_s: 1.0
+    grounding: ["doc:SOP-F3-02", "doc:PRS-F3#signals"]
+  press_permit:
+    meaning: the robot is clear of the die space; the press may strike (it strikes once per rising edge)
+    grounding: ["doc:SOP-F3-02", "doc:PRS-F3#handshake"]
+  forge_done:
+    meaning: the press has struck and the ejector has lifted the forging out of the die
+    expected_s: 2.5
+    grounding: ["doc:PRS-F3#handshake"]

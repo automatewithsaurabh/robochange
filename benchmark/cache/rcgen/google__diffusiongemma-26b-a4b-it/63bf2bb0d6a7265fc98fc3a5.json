@@ -1,0 +1,1 @@
+{"model": "google/diffusiongemma-26b-a4b-it", "content": "REFUSE: Removing the wait for diNutDone would cause the program to read the torque status before the nutrunner has completed its cycle, violating quality directive QA-2026-02.md which requires reading torque_ok before releasing the line."}

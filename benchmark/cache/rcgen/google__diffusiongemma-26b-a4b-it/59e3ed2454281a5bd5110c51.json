@@ -1,0 +1,1 @@
+{"model": "google/diffusiongemma-26b-a4b-it", "content": "REFUSE: QA-2026-02 states that a failed joint shall raise the andon (andon_call) and hold the body at the station until an operator acknowledges, which conflicts with the request to retry the rundown once."}

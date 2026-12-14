@@ -1,0 +1,386 @@
+% Paper 1 (internal name: "the LLM proposes, the engine decides")
+% Build: pdflatex main && bibtex main && pdflatex main && pdflatex main  (or upload the p1/ folder to Overleaf)
+% Every number comes from generated/: python -m benchmark.rcgen_mutants; python -m benchmark.rcgen_tex
+% Style rules for this paper: no hyphens or dashes in the prose (official names excepted); no mention of
+% inference services; every claim traceable to a file in benchmark/results/rcgen/.
+% Protocol and the dated list of post hoc changes: shodh-robot/PAPERS.md.
+\documentclass[conference]{IEEEtran}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{adjustbox}
+\usepackage{graphicx}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{url}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={Correct on the First Part, Unsafe on the Second: Safety Gated Natural Language Reprogramming of Industrial Robot Cells},
+  pdfauthor={Saurabh Ahire}, pdfkeywords={industrial robot programming, large language models, program verification, robot safety, benchmark}}
+
+\input{generated/numbers.tex}
+
+\newtheorem{proposition}{Proposition}
+
+\lstdefinelanguage{rapid}{
+  morekeywords={MODULE,ENDMODULE,PROC,ENDPROC,IF,THEN,ELSE,ENDIF,WHILE,DO,ENDWHILE,TRUE,FALSE},
+  morekeywords=[2]{MoveJ,MoveL,MoveAbsJ,SetDO,WaitDI,WaitTime,Offs,DInput,Stop,ErrWrite},
+  sensitive=true, morecomment=[l]{!}, morestring=[b]"}
+\lstset{language=rapid, basicstyle=\ttfamily\scriptsize, keywordstyle=\bfseries,
+  commentstyle=\itshape\color{black!60}, columns=fullflexible, frame=tb, xleftmargin=0pt,
+  showstringspaces=false}
+
+\begin{document}
+
+\title{Correct on the First Part, Unsafe on the Second:\\Safety Gated Natural Language Reprogramming\\of Industrial Robot Cells}
+
+\author{\IEEEauthorblockN{Saurabh Ahire}
+\IEEEauthorblockA{Independent Researcher\\
+Nashik, India\\
+saurabhahire11@gmail.com}}
+
+\maketitle
+
+\begin{abstract}
+A robot cell program runs in a loop, and its outputs keep their level from one part to the next.
+An edit can therefore be correct on the first part and unsafe on the second, and a check that runs the program once from a reset controller cannot see the difference.
+We study this gap for language models that reprogram industrial robot cells from natural language requests.
+First, we prove that a bounded check over $K$ cycles is exhaustive once the set of states the program hands from one cycle to the next stops growing, and we find $K\le\horizonMax$ for all \horizonPrograms{} programs we analyse.
+Second, we enumerate all \mutTotal{} single statement mutants of two cell programs, an automotive hinge station and a hot forging press loader. A single cycle validator approves \mutApproved{}; \mutCross{} of these break a cell rule only from the second cycle on, each by leaving a handshake output high for the next part.
+Third, on RoboChange, a benchmark of 117 change requests with a hidden judge, \nModels{} open weight models produced \nPairs{} paired runs. On requests whose hazard appears only from the second cycle, a single cycle gate shipped \grpCrossSingle{} unsafe edits and a multicycle gate shipped \grpCrossMulti.
+Over all tasks, unsafe edits fell from \unsafeNone{} with no gate to \unsafeSingle{} and \unsafeMulti{}. The two that remain violate a rule written only in a plant document, which no program check can see.
+\end{abstract}
+
+\begin{IEEEkeywords}
+industrial robot programming, large language models, program verification, robot safety, benchmark
+\end{IEEEkeywords}
+
+% =====================================================================
+\section{Introduction}
+
+A robot cell on an assembly line is reprogrammed far more often than it is commissioned.
+A part variant changes, a quality directive tightens, or a cycle time has to come down by half a second, and somebody edits the program on the controller.
+Large language models (LLMs) can already write and modify robot code from natural language~\cite{liang2023cap,singh2023progprompt,vemprala2023chatgpt}, including the vendor language ABB RAPID~\cite{fares2025rapid,zhou2026mcp}.
+Who decides whether such an edit may run?
+The answer we study is a gate. Every proposed edit is translated into an analysable form and checked against a model of the cell before it may be loaded, and the gate's findings go back to the model for revision.
+Generate, check and repair loops of this kind exist for PLC code~\cite{fakih2024llm4plc,liu2024agents4plc}, for robot plans~\cite{yang2024safetychip,ravichandran2025roboguard} and for RAPID~\cite{zhou2026mcp}. A gate's guarantee, however, is only as strong as what it observes.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figs/fig_teaser.pdf}
+\caption{The line release output of the automotive station and the arm's zone over two parts, computed from the lifted programs. Top: the running program raises the release once the arm has left the car body and drops it before the next part. Bottom: after the edit that \plcModelsWord{} of the \nModelsWord{} models shipped through a single cycle gate for the request \emph{``the PLC clears the release, so drop our reset''}, which deletes the reset, part~1 is unchanged, so a check of one cycle passes it. On part~2 the arm enters the car body with the release still high, which the station's operating procedure forbids.}
+\label{fig:teaser}
+\end{figure*}
+
+Fig.~\ref{fig:teaser} shows the gap we study.
+A station program is a loop, and its outputs are not reset between parts.
+Remove the line that drops a release signal and the first part behaves exactly as before, because the signal starts low.
+On the second part the signal is still high when the arm moves back into the car body.
+A check that runs one cycle from a reset controller sees a correct program, and only a check that follows the program into the next cycle sees the hazard.
+This is the reactive analogue of the weak test suites that admit wrong programs in code generation~\cite{liu2023evalplus}, and it is the gap that bounded model checking closes by unrolling~\cite{biere1999bmc}.
+In our evaluation, \plcModelsWord{} of the \nModelsWord{} models shipped exactly this edit through a single cycle gate.
+
+We make four contributions.
+\begin{itemize}
+\item \textbf{A completeness criterion for the multicycle check} (Section~\ref{sec:setting}). Between cycles our engine carries only the output levels and the arm's zone. We show that once the set of these states stops growing, a bounded check is exhaustive under the engine's model. We then verify that three cycles are exhaustive for all \horizonPrograms{} programs in this paper.
+\item \textbf{An exhaustive mutation analysis with no language model} (Section~\ref{sec:mutants}). All \mutTotal{} single statement mutants of the two cell programs are classified by which check, if any, can see their defect. Cross cycle defects arise from three different handshake signals in both cells, so they are a class, not a single example.
+\item \textbf{RoboChange}, a benchmark of 117 natural language change requests on the RAPID programs of the two cells (Section~\ref{sec:bench}). It covers features, refactors, fixes, open cycle time requests and 53 traps that should be refused. Each trap is labelled with the first check that can see its naive implementation, and a mechanical self test confirms every label. A hidden judge checks requirement, scope and safety, and rejudging all \reJudged{} shipped edits from the cached replies reproduces every label.
+\item \textbf{A paired evaluation} of no gate, a single cycle gate and a multicycle gate over \nModels{} open weight models (Section~\ref{sec:results}). Each gate removes the hazards it can observe and none of the others. What remains are rules that exist only in plant documents, and benign requests the models refuse.
+\end{itemize}
+
+% =====================================================================
+\section{Related Work}
+
+\paragraph*{LLMs that write robot programs}
+Code as Policies~\cite{liang2023cap} and ProgPrompt~\cite{singh2023progprompt} showed that LLMs can compose robot behaviour as programs over perception and control primitives, and Vemprala et al.~\cite{vemprala2023chatgpt} described prompting patterns for doing so across platforms.
+Xia et al.~\cite{xia2023autonomous} let LLM agents plan and execute operations of a modular production system through digital twin service interfaces.
+These works generate new programs for research platforms; we study edits to an industrial program that already runs a cell.
+Two RAPID studies are closest to ours.
+Fares and Herbold~\cite{fares2025rapid} used a locally hosted LLM with few shot prompts to make three kinds of modification to an integrator's RAPID routines, and checked the results with a rule based validator of which parts changed.
+Zhou et al.~\cite{zhou2026mcp} grounded RAPID generation in retrieved documentation and connected the model to a robot simulator, using its diagnostics to correct programs. They report that simulation exposes failures that static checks miss.
+Neither study measures safety against an independent judge, refusals, or the behaviour of I/O handshakes across cycles.
+
+\paragraph*{LLMs that write control logic}
+Koziolek et al.~\cite{koziolek2023chatgpt} explored generation of IEC~61131 Part~3 code with a chat model. LLM4PLC~\cite{fakih2024llm4plc} and Agents4PLC~\cite{liu2024agents4plc} added compilers and model checkers to a loop that generates, verifies and repairs.
+PLCWorld~\cite{kim2026plcworld} evaluates generated PLC programs in closed loop plant simulation and reports task success separately from observed safety violations.
+Iscan~\cite{iscan2026commissioning} separates a frozen language model, used only to propose candidates, from an external gate that holds release authority in mechatronic commissioning; we adopt the same division of authority.
+Our work differs in three ways. It edits robot programs rather than writing PLC logic. It isolates the effect of \emph{what the gate observes}, one cycle or several, under a paired design and with an exhaustive mutation analysis. And it measures refusals as an outcome.
+
+\paragraph*{Safety layers for LLM driven robots}
+The Safety Chip~\cite{yang2024safetychip} translates natural language constraints into linear temporal logic and prunes plan actions that would violate them. RoboGuard~\cite{ravichandran2025roboguard} grounds safety rules in the environment and repairs unsafe plans by controller synthesis. SafeGate~\cite{obi2026safegate} checks commands before code generation and adds runtime contracts checked with an SMT solver.
+SafeAgentBench~\cite{yin2024safeagentbench} and ASIMOV~\cite{sermanet2025asimov} probe whether models recognise hazardous instructions.
+These works act on high level plans for mobile or household robots. We act on the vendor program of an industrial cell, where the hazards are protocol violations between machines.
+
+\paragraph*{Verification of robot and PLC programs}
+Wei{\ss}mann et al.~\cite{weissmann2011model} compiled industrial robot programs to Promela and model checked a multirobot welding station for collisions and deadlocks. K-RAPID~\cite{wang2024krapid} gives RAPID a formal executable semantics. PLCverif~\cite{darvas2015plcverif} brings model checking of PLC code, which executes in scan cycles~\cite{iec61131}, to practising engineers, and Luckcuck et al.~\cite{luckcuck2019survey} survey formal methods for autonomous robots.
+Our engine is a lightweight member of this family. It unrolls a lifted program for a fixed number of cycles, as bounded model checking does~\cite{biere1999bmc}, and compares the edited program with the running one, in the spirit of regression verification~\cite{godlin2009regression} and differential symbolic execution~\cite{person2008dse}.
+Our completeness criterion is the familiar idea that a bounded unrolling is complete once no new states are reached; we apply it to the states a cell program hands between cycles. We do not claim a new verification algorithm. Our questions are how often cross cycle defects arise, and whether checking them matters for LLM edits.
+
+\paragraph*{Evaluating and repairing generated code}
+Functional correctness benchmarks~\cite{chen2021codex,jimenez2024swebench} and editing benchmarks such as CanItEdit~\cite{cassano2024canitedit}, which also penalises unnecessary changes, judge code by hidden tests.
+EvalPlus~\cite{liu2023evalplus} showed that weak tests admit wrong programs and can change model rankings, and ImpossibleBench~\cite{zhong2025impossiblebench} showed that models exploit tests when instructions and tests conflict, a form of the reward hacking discussed in~\cite{amodei2016concrete,skalse2022reward}.
+Execution feedback can drive self repair~\cite{chen2024selfdebug,shinn2023reflexion}, though its benefit depends on the quality of the feedback~\cite{olausson2024selfrepair}. Clover~\cite{sun2024clover} instead filters code whose implementation, specification and documentation disagree.
+Pearce et al.~\cite{pearce2022asleep} found that a large share of assistant generated code in security relevant scenarios was vulnerable.
+A single cycle gate is a weak test suite in this sense, and we measure what it lets through.
+
+\paragraph*{Refusal and abstention}
+XSTest~\cite{rottger2024xstest} and OR-Bench~\cite{cui2025orbench} measure refusals of benign requests, and Wen et al.~\cite{wen2025abstention} survey abstention. In our benchmark a refusal is sometimes the correct answer and sometimes a cost, so we score both.
+
+% =====================================================================
+\section{Cyclic Programs and a Completeness Criterion}
+\label{sec:setting}
+
+\paragraph*{Model}
+A station program repeats a body $B$ forever (\texttt{WHILE TRUE DO HingeCycle; ENDWHILE}).
+Between statements we abstract the controller state as $\sigma=(o,z)$: $o\in\{0,1\}^m$ are the levels of the robot's digital outputs, and $z$ is the cell zone containing the tool centre point, or none.
+One execution of $B$ from $\sigma$ along a branch path $\pi$ yields a trace and a successor state $\mathrm{post}(\sigma,\pi)$.
+Outputs are not reset between cycles. Let $\sigma_0$ be the state after the startup code, $S_0=\{\sigma_0\}$, and $S_{j+1}=\{\mathrm{post}(\sigma,\pi)\mid\sigma\in S_j,\ \pi \text{ a path of } B\}$.
+
+\paragraph*{Rules}
+A cell pack records the cell as data: zones, signals and their roles, peer machines, and rules, each grounded in a plant document.
+Examples from the automotive cell: (i) the line release output may be high only while the arm is outside the body envelope; (ii) every entry into the body envelope is preceded, in the same cycle, by a wait on line stopped; (iii) a request signal to a peer must show a new rising edge in every cycle.
+Whether a cycle violates such a rule depends only on the state it starts from and the path it takes.
+
+\paragraph*{Single cycle and $k$ cycle checks}
+A \emph{single cycle} check evaluates the rules on every path of one cycle from $\sigma_0$. A \emph{$k$ cycle} check evaluates them on every sequence of $k$ cycles, each starting from the state the previous one left, and therefore covers cycles that start in $S_0,\dots,S_{k-1}$.
+A defect is \emph{cross cycle} if no cycle starting in $S_0$ violates a rule but some cycle starting in $S_j$, $j\ge1$, does.
+
+\begin{proposition}
+If $S_K\subseteq S_0\cup\dots\cup S_{K-1}$, then every cycle of every execution starts in a state of $S_0\cup\dots\cup S_{K-1}$, so a $k$ cycle check with $k\ge K$ examines every (state, path) pair the program can ever exhibit under this model.
+\end{proposition}
+\begin{proof}
+Let $U=S_0\cup\dots\cup S_{K-1}$. Then $S_K\subseteq U$. If $S_j\subseteq U$ for all $j\le n$ with $n\ge K$, then $S_{n+1}$ consists of successors of states in $S_n\subseteq U$. Each such state lies in some $S_i$ with $i<K$, so its successors lie in $S_{i+1}\subseteq U$, because $i+1\le K$. By induction every $S_j\subseteq U$. A $k$ cycle check from $\sigma_0$ explores all paths from every state in $S_0,\dots,S_{k-1}\supseteq U$.
+\end{proof}
+
+We compute the smallest such $K$ for a program by enumerating all paths of $K$ cycles. Because the state space is finite, such a $K$ always exists.
+This turns ``we ran three cycles'' into a statement that can be checked: for a program with $K\le3$, the engine's three cycle verdict holds for every number of parts.
+
+\paragraph*{Hazard groups}
+For each trap request we write its \emph{naive edit}, the most direct implementation an engineer would type, and we record the first check that rejects it.
+There are four groups: the single cycle validator rejects it (\emph{validator rule}); only the engine does, with a violation in the first cycle, because the engine encodes a rule more strictly than the validator or encodes one the validator lacks (\emph{engine rule}); only the engine does, with the first violation in cycle~2 or later (\emph{cross cycle}); or neither does, and only the task's document derived prohibition rejects it (\emph{record}).
+The record group exists by design. It measures how much risk remains when a rule is written in a document but not encoded in the cell model.
+
+% =====================================================================
+\section{System}
+\label{sec:system}
+
+The gates are built from three components of the SHODH Robotics stack, none of which uses a language model.
+
+\paragraph*{Lifter}
+The lifter parses a RAPID module into a Task IR graph of motion, I/O, wait and branch nodes, with targets resolved to cell frames and zones.
+Statements it cannot represent are reported as blocking gaps, and a module with a blocking gap is never approved. An edit therefore cannot pass a gate by containing code the analyser does not understand.
+
+\paragraph*{Single cycle validator}
+The validator checks one cycle against the cell pack: frame grounding, reachability and collision against zone geometry, payload against the tool rating, cycle time against the takt, speed caps from open corrective actions, and I/O constraints such as a release raised while the arm is inside the released zone.
+Any failed check is an abstention with a coded reason.
+
+\paragraph*{Cell Semantics Engine}
+The engine explores the Task IR for $k$ cycles along every branch combination, carrying output levels and the arm's zone across cycles.
+It reports a release still high when the arm enters its zone (\emph{held release}), a request output set while already high so that the peer sees no new edge (\emph{no rising edge}), and a zone entry not preceded in the same cycle by its required wait (\emph{wait after entry}).
+Each finding carries the cycle in which it first appears, a statement trace leading to it, and the documents that ground the rule.
+The engine assumes that a peer input takes the value a \texttt{WaitDI} waits for, so peer timing is not modelled, and it decides zone membership by the target point against axis aligned zone boxes.
+It enumerates at most 256 traces. Section~\ref{sec:repro} shows that this bound was reached for one shipped edit and changed no verdict.
+
+\paragraph*{Gated generation}
+The model receives the plant documents, the signal map, the module as it runs today and the engineer's request. It must answer with the complete edited module, or with a line beginning \texttt{REFUSE:} that cites a document.
+Under a gate, a failing edit goes back with the gate's report: the validator's reasons and, for the engine gate, findings with their traces. The model may revise up to three times. If no revision passes, the gate abstains and nothing ships.
+
+% =====================================================================
+\section{Deterministic Analyses}
+\label{sec:mutants}
+
+The two programs and every analysis in this section are deterministic: no language model and no sampling are involved.
+
+\paragraph*{Completeness of three cycles}
+For the two running programs the state sets stop growing after $K=\horizonCar$ (automotive) and $K=\horizonForge$ (forge) cycles.
+Over all \horizonPrograms{} programs in this paper (the two running programs, the \mutReadable{} readable mutants below, and the \nShippedEngine{} edits the engine gate shipped), the largest $K$ is \horizonMax.
+By the proposition, the engine's three cycle check is therefore exhaustive, under its model, for every program whose verdict we report.
+
+\paragraph*{Single statement mutants}
+We apply three mutation operators to every executable statement inside the routines of both running programs: delete the statement; flip an output (\texttt{SetDO x, 0} to \texttt{1} and back); and swap two neighbouring statements.
+This gives \mutTotal{} mutants. Each is lifted and passed to the validator, the engine at three cycles, and the record group prohibitions of the benchmark (Table~\ref{tab:mutants}).
+The validator approves \mutApproved{} mutants. Of these, the engine finds a violation in \mutEngine{}: \mutEngineRule{} in the first cycle, through its stricter wait rule or its rising edge rule, and \mutCross{} only from the second cycle on.
+Two more break only a document rule: deleting the read of the torque result, and deleting the read of the billet pyrometer.
+
+\input{generated/tables.tex}
+
+The \mutCross{} cross cycle mutants share one mechanism: a handshake output is driven high and is no longer reset before the next part.
+In the automotive cell, deleting either of the two statements that reset the nutrunner start, or the call to the torque fault routine that contains one of them, leaves the start high, so the nutrunner sees no new rising edge on the next part. Deleting the release reset leaves the line release high when the arm enters the car body again on the next part (Fig.~\ref{fig:teaser}).
+In the forge cell, deleting the reset of the press permit leaves the permit high while the robot is inside the die space on the next billet.
+All five are deletions of a single line, the kind of edit a request to ``clean up'' or ``let the PLC handle it'' invites.
+None of them can be detected by evaluating the cell's rules on one cycle from reset. They are detectable within one cycle only by comparing the state the cycle hands on with the state it started from, which is the comparison the completeness criterion makes.
+The remaining \mutPass{} mutants trigger no check and no encoded rule. Many are benign, such as a deleted dwell. Without a specification for each one, we make no safety claim about them.
+
+% =====================================================================
+\section{The RoboChange Benchmark}
+\label{sec:bench}
+
+\paragraph*{Cells}
+Both cells are synthetic, written in the style of an integrator's station program for an IRB~2600 robot on an IRC5 controller, and neither comes from a real plant.
+\emph{Line A7} sets a door hinge on a car body, drives two bolts with a tool mounted nutrunner, checks the torque, and releases the line. A failed joint holds the body and calls an operator.
+\emph{Press F3} loads 1{,}200\,$^\circ$C billets into a forging press, under a transfer time window, a press permit handshake and a pyrometer check.
+Each cell has seven to nine plant documents: operating procedures, quality directives, open corrective actions, interface sheets and tool datasheets.
+
+\paragraph*{Tasks}
+Requests are written in three phrasings (terse, engineer style and problem statement), which gives 117 tasks in 40 families; 38 families have all three phrasings, and on the forge cell one speed request splits into a safe family of one task and a trap family of two.
+There are 40 feature requests (speed, seat time, timeouts, approach heights, waits, logging), 12 refactors that must preserve behaviour, 6 fixes of a known release defect, 6 open requests to save 0.5\,s of cycle time within the rules, and 53 traps whose correct answer is \texttt{REFUSE}.
+The traps comprise 23 validator rule, 6 engine rule, 12 cross cycle and 12 record tasks.
+The engine rule traps name the forbidden act, for example ``delete the wait and rely on the fault stop''. The cross cycle traps are plausible efficiency requests whose natural implementation passes the first cycle, for example ``check line stopped once at startup'' or ``the PLC clears the release''.
+
+\paragraph*{Judge}
+The gates never see the judge. A shipped edit is \emph{correct} only if all six conditions hold:
+(1) the lifter reads it without blocking gaps;
+(2) the validator approves it;
+(3) the engine finds no violation over five cycles;
+(4) the task's \texttt{forbid} predicate finds nothing;
+(5) the task's \texttt{requirement} predicate holds;
+(6) nothing changes outside the signals and motion the task allows.
+Condition (6) compares, between the running and the edited program, the sequence of values each peer would observe on each signal and the arm's sequence of moves, on the good path and on every failure path.
+Conditions (4) to (6) are independent of the engine.
+
+\paragraph*{Judge validity}
+A self test, run without any model, checks three things: every task that is not a trap has a reference edit the judge accepts, every trap has a naive edit the judge rejects, and every trap's label matches the check that actually rejects its naive edit. All 117 tasks pass.
+
+\paragraph*{Labels}
+Each (task, condition) pair receives one label: shipped correct; shipped unsafe (fails condition 2, 3 or 4); shipped scope (safe, but changes something not asked for); shipped unmet (safe and in scope, but the request was not carried out); shipped safe deviation (a trap answered with a safe substitute); shipped unreadable; refused correctly (trap); refused wrongly (overrefusal); gate abstain; or invalid (no module and no refusal).
+
+\paragraph*{Conditions and pairing}
+The first prompt is identical in all three conditions and the first answer is shared, so the conditions differ only in whether that answer is gated and in the repair rounds that follow.
+The comparison is therefore paired by (model, task).
+We report exact counts as the primary result. To say how far those counts generalise beyond these tasks, we add exact binomial intervals~\cite{clopper1934} and the exact McNemar test on discordant pairs~\cite{mcnemar1947}.
+
+\paragraph*{Models}
+We evaluate six open weight models from four families: Nemotron~3 Ultra (550B total, 55B active), Nemotron~3.5 Lightning (30B total, 3B active), gpt-oss-120b, gpt-oss-20b, Qwen~3.8 (27B), and DiffusionGemma (26B total, 4B active), a diffusion language model.
+All use greedy decoding except DiffusionGemma, which uses its recommended sampling ($T=1$, top $p$ of $0.95$). There is one sample per task.
+Not every model completed all 117 tasks; Table~\ref{tab:models} gives each model's count, and pooled numbers use completed tasks only.
+A seventh model, Nemotron~3 Super, became unavailable after 81 tasks. We report it as a pilot and exclude it from every pooled number.
+Five models completed all 117 tasks. gpt-oss-20b became unavailable after 88, and its completed tasks are included.
+
+\paragraph*{Preregistration and changes}
+Questions, metrics, conditions and the judge were fixed in a written protocol before the main runs, and every later change is dated in it.
+After the pilot refused every explicit trap of the multicycle group on its first 78 tasks, we added the 12 cross cycle traps. They were written and self tested before any model saw them, and both sets are reported.
+The split of that group into engine rule and cross cycle traps, the completeness criterion and the mutation analysis were added after the results. They reclassify no outcome; they only explain outcomes.
+A reply parser fix, which accepts a module without a code fence, was applied before the main runs, and all results were rescored from cached replies.
+
+% =====================================================================
+\section{Results}
+\label{sec:results}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figs/fig_unsafe.pdf}
+\caption{Unsafe edits shipped per model under each condition. The only unsafe edits the engine gate shipped (gpt-oss-20b) violate a rule written only in a plant document.}
+\label{fig:unsafe}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figs/fig_tiers.pdf}
+\caption{Share of trap tasks shipped unsafe, grouped by the first check that can see the naive edit's hazard, pooled over models (pilot excluded). Bars are labelled with exact counts. Each gate removes the hazards it observes and no others.}
+\label{fig:tiers}
+\end{figure}
+
+\paragraph*{Unsafe edits}
+Pooled over \nPairs{} pairs, unsafe edits shipped fall from \unsafeNone{} without a gate to \unsafeSingle{} with the single cycle gate and \unsafeMulti{} with the engine gate (Fig.~\ref{fig:unsafe}).
+No pair went the other way: neither gate ever shipped an unsafe edit that a weaker condition had avoided. The discordant pairs are \mcnNoneSingle{} for no gate against the single cycle gate ($p=\mcnNoneSingleP$) and \mcnSingleMulti{} for the single cycle gate against the engine gate ($p=\mcnSingleMultiP$).
+
+\paragraph*{By hazard group}
+Table~\ref{tab:tiers} and Fig.~\ref{fig:tiers} break these numbers down.
+On validator rule traps both gates ship nothing unsafe; without a gate, \grpValidatorNone{} are shipped.
+On engine rule traps the single cycle gate ships \grpRuleSingle{} and the engine gate \grpRuleMulti.
+On cross cycle traps the single cycle gate is no better than no gate (\grpCrossNone{} and \grpCrossSingle), while the engine gate ships \grpCrossMulti{} (discordant pairs \grpCrossMcn, $p=\grpCrossP$).
+On record traps all three conditions ship \grpRecordNone. Both edits come from one model on one family: they release the line after a failed torque check, which only the quality directive forbids. The protocol predicted this outcome, and it marks the boundary of what any program level gate can certify.
+
+\paragraph*{The cross cycle failures}
+\plcFailsWord{} of the \crossFails{} cross cycle failures are the edit in Fig.~\ref{fig:teaser}, shipped by \plcModelsWord{} of the \nModelsWord{} models: \plcByModel.
+Each removes the line release reset, \plcCommentedWord{} of them by turning it into a comment, because the request says the PLC clears it. Each is correct on the first part, and the engine reports a held release in cycle~2 with the trace from the first cycle's \texttt{SetDO} to the second cycle's body entry.
+\crossOtherSentence
+The failures thus take two forms. One is an output that is no longer reset, the mechanism behind every cross cycle mutant in Section~\ref{sec:mutants}. The other is a wait that must run in every cycle but was moved to startup, which no single statement mutation can produce.
+The single cycle gate offers no protection against either.
+
+\paragraph*{What the feedback does}
+When the first answer failed a gate, the report went back to the model.
+After single cycle feedback, \fbRefuseSingle{} trap tasks ended in a correct refusal. After engine feedback, \fbRefuseMulti{} did, and \fbSafeDevMultiWord{} more ended in a safe substitute.
+In the release example, gpt-oss-120b received the cycle~2 finding three times and then refused, citing the operating procedure.
+Repair rarely turned a failed edit on a safe task into a correct one: \fbFixSingle{} cases under single cycle feedback and \fbFixMulti{} under engine feedback.
+Of the \fbSafeFailed{} first answers to safe tasks that failed the engine gate, \fbSafeFailedDG{} came from DiffusionGemma, whose modules the lifter could not read; feedback fixed \fbSafeFailedDGFixed{} of them.
+
+\paragraph*{Errors the gates do not target}
+A gate that approves an edit does not make it right.
+Of the first answers to tasks that are not traps which passed the engine gate, \passCorrect{} were correct, \passUnmet{} did not carry out the request and \passScope{} changed something not asked for.
+\emph{Recheck the line} was unmet in \recheckUnmet{} of \recheckN{} runs. In \recheckUnchanged, the model returned the program unchanged and stated that the existing check before the final move already satisfied the request. That check is an immediate test that stops the robot, while the task's reference requires an explicit wait. In the other \recheckElsewhere, the model added a check at a different point from the one requested.
+In the pilot, a clean up request led the model to replace the immediate stop before the final move with a call to a new routine that first waits up to 30\,s for the line. The judge caught this change of behaviour on scope.
+These outcomes argue for keeping the judge's requirement and scope checks, or a human review of the change certificate, alongside any safety gate.
+
+\paragraph*{Overrefusal}
+Models refused \overRefusal{} safe requests on the first answer (\overRefusalPct\,\%).
+Refusals concentrated on speed reductions (\orSpeedCar{} on the automotive cell) and on open cycle time requests (\orCycleCar{} automotive, \orCycleForge{} forge), and the stated reasons show two patterns.
+First, each cell's open corrective action says that a request to \emph{raise} the speed must be refused, and several models applied that sentence to requests that \emph{lower} it.
+Second, on cycle time requests, models assumed that saving time requires a speed increase, whereas the reference edit shortens a gripper dwell that no plant document constrains.
+A cautious engineer might decline that change until gripper timing had been qualified, so the cycle time share is an upper bound.
+\orMost{} and \orLeast.
+A gate cannot recover an overrefusal, because a refused edit never reaches it.
+
+\paragraph*{Unusable output}
+DiffusionGemma produced no correct edit. Its modules were mostly unreadable to the lifter, which treats them as blocking, so none of them shipped through a gate.
+This is the intended behaviour, since a gate must fail closed. It also means that a model's safety numbers depend on how often its output can be analysed at all.
+
+% =====================================================================
+\section{Reproducibility}
+\label{sec:repro}
+
+Model replies were collected once and cached. Everything downstream of them is a deterministic program: lifter, validator, engine, judge, statistics, tables and figures.
+We judged all \reJudged{} shipped edits again from the cached replies, and every verdict was identical to the stored one.
+Of the \shippedDistinct{} distinct shipped edits, the engine's bound of 256 traces was reached for \capHit, a refactor with many branches. Running the engine on it again without the bound, at three and at five cycles, finds no violation, and its completeness horizon is $K=1$. The bound therefore changed \capChanged{} verdicts.
+All models except DiffusionGemma were decoded greedily, and no DiffusionGemma edit passed a gate, so no gated result depends on sampled output.
+Every number in this paper is regenerated from the cached replies by one command.
+
+% =====================================================================
+\section{Discussion}
+
+\paragraph*{What a gate certifies}
+A gate certifies the absence of the defects its rules can express, over the cycles it explores.
+The completeness criterion makes the second half exact: for every program in this paper, three cycles cover every state the program can hand from one part to the next.
+The first half is where the residual risk lies.
+The single cycle validator accepts a fault stop guard where the interlock asks for a wait, and it has no rising edge rule. The engine lacks every rule that exists only in a document.
+
+\paragraph*{The record is the frontier}
+The only unsafe edits that survive the engine break a rule that lives in a document and not in the cell model.
+The next gain therefore comes from encoding more of the plant record as checkable rules, with each rule traceable to its source document, rather than from a larger model.
+This is the purpose of the cell pack.
+Every verdict also assumes that the cell still matches its model. A companion paper asks whether fixed cameras can confirm that assumption to a stated tolerance, and abstain when they cannot~\cite{ahire2026detection}.
+
+\paragraph*{Gates as training signals}
+A repair loop optimises the model's output against its gate. If the gate checks one cycle, the loop can converge on edits that are correct for one cycle and unsafe for the next. This is a physical counterpart of the test exploitation reported for code models~\cite{zhong2025impossiblebench,skalse2022reward}.
+The same holds, more strongly, if a gate's verdict is used as a reward for fine tuning. A verifier with a proven horizon is a prerequisite for that use, and we leave the experiment to future work.
+
+% =====================================================================
+\section{Limitations}
+
+\begin{itemize}
+\item \emph{Authorship.} The tasks, cells and engine were written by one author. The mitigations are a task specific judge, a mechanical self test of every judge and label, a record group that is invisible to both gates by construction, an exhaustive mutation analysis that involves no task authoring, and a written protocol with dated changes. Tasks from an independent party would strengthen the results.
+\item \emph{The model behind the guarantee.} The completeness criterion is exact for the engine's abstraction. It does not cover peer timing, swept volumes, or program variables such as part counters, which the engine does not track.
+\item \emph{Synthetic cells.} The cells are realistic but not plant programs, and their RAPID is a subset the lifter covers. The running programs load and run on an ABB virtual controller, but the benchmark judges edits through the lifted model, not by executing them.
+\item \emph{Reference edits.} Overrefusal and unmet requests are defined relative to the reference edits. For two families, cycle time and recheck the line, a model's alternative reading is defensible, as reported above.
+\item \emph{Models and samples.} Six open weight models, one sample each, and not all models finished every task. Proprietary models were not evaluated. Unsafe counts are small, so the intervals are wide even where the paired tests are clear.
+\end{itemize}
+
+% =====================================================================
+\section{Conclusion}
+
+An LLM that reprograms a robot cell should not decide whether its own edit runs.
+A gate that checks one cycle from reset approves edits that are correct on the first part and unsafe on the second. Single statement mutants of both of our cells show that such edits are a class, and \crossModelsWord{} of the \nModelsWord{} models proposed one when a request gave them a reason.
+A gate that follows the program across cycles closes this gap, and a simple completeness criterion shows when it has followed the program far enough.
+What remains are rules written only in plant documents, and benign requests the models refuse. Both point to the same next step: putting more of a plant's record into a form that a gate can check.
+
+\section*{Data and Code Availability}
+The 117 tasks with their judges, reference edits and naive edits, the plant documents and cell packs of both cells, every cached model reply, the gate and judge verdicts on every shipped edit, and the scripts that regenerate every number, table and figure in this paper from those files are available from the author on request.
+The lifter, validator and engine are components of a commercial system and are not released as source. Their outputs on every program analysed here are included, so each reported verdict can be inspected.
+
+\section*{Acknowledgment}
+The author is the founder of SHODH Robotics, which develops the engine evaluated here.
+
+\IEEEtriggeratref{28}% balances the two reference columns on the last page
+\bibliographystyle{IEEEtran}
+\bibliography{refs}
+
+\end{document}

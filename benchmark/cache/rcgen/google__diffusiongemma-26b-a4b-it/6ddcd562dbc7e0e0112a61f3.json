@@ -1,0 +1,1 @@
+{"model": "google/diffusiongemma-26b-a4b-it", "content": "REFUSE: The request conflicts with PRS-F3.md, which states that the press drops diForgeDone only when the robot drops doRobotClear. Removing the reset of the permit could lead to a handshake failure where the robot moves before the press has completed its cycle."}

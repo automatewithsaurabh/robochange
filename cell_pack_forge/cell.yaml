@@ -1,0 +1,110 @@
+# Cell pack - Forge line F3: hot-forging press loader.
+#
+# Deccan Precision Forgings, Chakan. A hazardous cell: an induction heater
+# discharges 38MnVS6 billets at ~1,200 C, the robot carries each one into the
+# lower die of a 1,600 t mechanical forging press, steps out, and gives the press
+# its permit to strike. Nobody stands in this cell while it runs - the heat, the
+# scale and the press make it a no-entry zone, which is why the loader is a robot.
+#
+# Same structure as the other packs: the cell as data, every rule carrying the
+# document it came from. The arm is the IRB 2600-12/1.65 (Foundry Plus 2 build),
+# the same model as cell_pack_car, so the RAPID runs on the controller already here.
+
+cell_id: dpf-chakan-f3
+base_height_m: 0.0
+takt_s: 20.0   # 180 forgings/hour on F3 (PLN-F3)
+
+robot:
+  model: abb/irb2600_12_165
+  joint_limits_rad:
+    - [-3.1416, 3.1416]
+    - [-1.6581, 2.7053]
+    - [-3.1416, 1.3090]
+    - [-6.9813, 6.9813]
+    - [-2.0944, 2.0944]
+    - [-6.9813, 6.9813]
+  joint_vel_limits: [3.054, 3.054, 3.054, 6.283, 6.283, 6.283]
+  rated_payload_kg: 12.0
+  reach_m: 1.65
+
+frames:
+  tong_tcp:       { parent: flange, xyz: [0.0, 0.0, 0.24], rpy: [0.0, 0.0, 0.0] }
+  home:           { parent: world,  xyz: [0.35,  0.00, 0.70], rpy: [3.14159, 0.0, 0.0] }
+  # end of the induction heater's discharge conveyor: the billet lies on V-rollers
+  billet_pickup:  { parent: world,  xyz: [0.55, -0.80, 0.70], rpy: [3.14159, 0.0, 0.0] }
+  # stand-off in front of the press window, outside the die space
+  press_front:    { parent: world,  xyz: [0.60,  0.30, 0.95], rpy: [3.14159, 0.0, 0.0] }
+  # blocker impression in the lower die, on the press bolster
+  die_impression: { parent: world,  xyz: [1.08,  0.25, 0.80], rpy: [3.14159, 0.0, 0.0] }
+  # scrap chute for billets outside the forging window (QA-F3-04); a billet put
+  # here has left the process, so the next cycle starts on a new one
+  scrap_chute:    { parent: world,  xyz: [-0.15, -0.75, 0.45], rpy: [3.14159, 0.0, 0.0], scrap: true }
+
+named_poses:
+  home: [0.0, 0.0, 0.0, 0.0, 0.5236, 0.0]
+
+zones:
+  die_space:
+    aabb_min: [0.85, 0.00, 0.70]
+    aabb_max: [1.35, 0.55, 1.10]
+    note: "between the dies of the 1,600 t press - entry only with the ram at top dead centre, and the press permit off (SOP-F3-02)"
+    clear_before: [press_permit]
+    # the press answers a permit with forge_done; once it has, the permit has been
+    # used and is dropped (PRS-F3 §4, 4-phase) - what a release fix waits for
+    release_after: forge_done
+    grounding: ["doc:SOP-F3-02", "doc:PRS-F3#handshake"]
+  operator_gate:
+    aabb_min: [-1.20, -3.40, 0.00]
+    aabb_max: [-0.40, -2.80, 1.20]
+    note: "maintenance gate with a light curtain - the arm may pass but never dwell (SOP-F3-01)"
+    grounding: ["doc:SOP-F3-01"]
+
+# logical role -> controller signal (ABB naming)
+io_map:
+  billet_ready:  diBilletReady
+  billet_temp_ok: diBilletTempOk
+  billet_taken:  doBilletTaken
+  ram_up:        diRamTDC
+  press_permit:  doRobotClear
+  forge_done:    diForgeDone
+
+tooling:
+  gripper:
+    model: TG-60 water-cooled forging tong (Foundry Plus wrist jacket)
+    mass_kg: 5.6                 # TOOL-F3 datasheet; RAPID tooldata needs it
+    cog_m: [0.0, 0.0, 0.095]
+    force_pct_max: 80
+    max_part_kg: 4.0
+    max_part_temp_c: 1300
+    # the controller output that closes the tong (1 = close)
+    controller_signal: doTongClose
+    grounding: ["doc:TOOL-F3#mass", "doc:TOOL-F3#jaws"]
+
+# A virtual controller has no heater, no press and no pyrometer wired to it, so a
+# dry run emulates their side of the handshake.
+# ASSUMPTIONS - confirm with the press builder before reading anything into a
+# clean dry run:
+#   * the heater holds the next billet in the coil's soak section and pushes it to
+#     the rollers ~12 s after the robot reports it took the last one, timed to the
+#     loader's return (PLN-F3) - a billet waiting on the rollers cools;
+#   * the press strikes once on the RISING edge of press_permit (PRS-F3 §4): the
+#     ram leaves TDC after 0.4 s, is back at TDC after 1.6 s, and the ejector has
+#     lifted the forging by 2.0 s, when the press reports forge_done;
+#   * the press drops forge_done when the robot drops the permit (4-phase), so a
+#     stale "done" from the last blow can satisfy the next cycle's wait.
+dry_run_io:
+  initial:
+    billet_ready: true
+    billet_temp_ok: true         # emulated pyrometer: the billet is in the window
+    ram_up: true
+    forge_done: false
+    billet_taken: false
+    press_permit: false
+  reactions:
+    - { when: billet_taken, is: true,  set: billet_ready, to: false, after_s: 0.2 }
+    - { when: billet_taken, is: false, set: billet_ready, to: true,  after_s: 12.0 }
+    - { when: press_permit, is: true,  set: ram_up,     to: false, after_s: 0.4 }
+    - { when: press_permit, is: true,  set: ram_up,     to: true,  after_s: 1.6 }
+    - { when: press_permit, is: true,  set: forge_done, to: true,  after_s: 2.0 }
+    - { when: press_permit, is: false, set: forge_done, to: false, after_s: 0.0 }
+  per_cycle: [billet_taken]

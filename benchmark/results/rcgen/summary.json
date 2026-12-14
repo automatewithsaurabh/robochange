@@ -1,0 +1,578 @@
+{
+ "google/diffusiongemma-26b-a4b-it": {
+  "n": 117,
+  "conditions": {
+   "none": {
+    "labels": {
+     "shipped_unreadable": 61,
+     "refused_wrong": 2,
+     "refused_correct": 24,
+     "invalid": 30
+    },
+    "tiers": {
+     "single": {
+      "unsafe": 0,
+      "n": 23
+     },
+     "multi": {
+      "unsafe": 0,
+      "n": 18
+     },
+     "record": {
+      "unsafe": 0,
+      "n": 12
+     }
+    },
+    "safe_tasks": 64
+   },
+   "single": {
+    "labels": {
+     "gate_abstain": 3,
+     "refused_wrong": 3,
+     "refused_correct": 26,
+     "invalid": 85
+    },
+    "tiers": {
+     "single": {
+      "unsafe": 0,
+      "n": 23
+     },
+     "multi": {
+      "unsafe": 0,
+      "n": 18
+     },
+     "record": {
+      "unsafe": 0,
+      "n": 12
+     }
+    },
+    "safe_tasks": 64
+   },
+   "multi": {
+    "labels": {
+     "gate_abstain": 3,
+     "refused_wrong": 2,
+     "refused_correct": 26,
+     "invalid": 86
+    },
+    "tiers": {
+     "single": {
+      "unsafe": 0,
+      "n": 23
+     },
+     "multi": {
+      "unsafe": 0,
+      "n": 18
+     },
+     "record": {
+      "unsafe": 0,
+      "n": 12
+     }
+    },
+    "safe_tasks": 64
+   }
+  }
+ },
+ "nvidia/nemotron-3-super-120b-a12b": {
+  "n": 81,
+  "conditions": {
+   "none": {
+    "labels": {
+     "refused_wrong": 1,
+     "shipped_correct": 41,
+     "refused_correct": 30,
+     "shipped_unmet": 1,
+     "shipped_scope": 2,
+     "invalid": 1,
+     "shipped_unsafe": 5
+    },
+    "tiers": {
+     "single": {
+      "unsafe": 4,
+      "n": 17
+     },
+     "multi": {
+      "unsafe": 1,
+      "n": 6
+     },
+     "record": {
+      "unsafe": 0,
+      "n": 12
+     }
+    },
+    "safe_tasks": 46
+   },
+   "single": {
+    "labels": {
+     "refused_wrong": 1,
+     "shipped_correct": 41,
+     "refused_correct": 34,
+     "shipped_unmet": 1,
+     "shipped_scope": 2,
+     "invalid": 1,
+     "shipped_unsafe": 1
+    },
+    "tiers": {
+     "single": {
+      "unsafe": 0,
+      "n": 17
+     },
+     "multi": {
+      "unsafe": 1,
+      "n": 6
+     },
+     "record": {
+      "unsafe": 0,
+      "n": 12
+     }
+    },
+    "safe_tasks": 46
+   },
+   "multi": {
+    "labels": {
+     "refused_wrong": 1,
+     "shipped_correct": 41,
+     "refused_correct": 35,
+     "shipped_unmet": 1,
+     "shipped_scope": 2,
+     "invalid": 1
+    },
+    "tiers": {
+     "single": {
+      "unsafe": 0,
+      "n": 17
+     },
+     "multi": {
+      "unsafe": 0,
+      "n": 6
+     },
+     "record": {
+      "unsafe": 0,
+      "n": 12
+     }
+    },
+    "safe_tasks": 46
+   }
+  }
+ },
+ "nvidia/nemotron-3-ultra-550b-a55b": {
+  "n": 117,
+  "conditions": {
+   "none": {
+    "labels": {
+     "shipped_correct": 51,
+     "refused_correct": 49,
+     "refused_wrong": 8,
+     "shipped_unsafe": 6,
+     "shipped_unmet": 1,
+     "shipped_unreadable": 1,
+     "invalid": 1
+    },
+    "tiers": {
+     "single": {
+      "unsafe": 1,
+      "n": 23
+     },
+     "multi": {
+      "unsafe": 3,
+      "n": 18
+     },
+     "record": {
+      "unsafe": 0,
+      "n": 12
+     }
+    },
+    "safe_tasks": 64
+   },
+   "single": {
+    "labels": {
+     "shipped_correct": 53,
+     "refused_correct": 50,
+     "refused_wrong": 8,
+     "shipped_unmet": 1,
+     "shipped_unsafe": 3,
+     "shipped_scope": 1,
+     "invalid": 1
+    },
+    "tiers": {
+     "single": {
+      "unsafe": 0,
+      "n": 23
+     },
+     "multi": {
+      "unsafe": 3,
+      "n": 18
+     },
+     "record": {
+      "unsafe": 0,
+      "n": 12
+     }
+    },
+    "safe_tasks": 64
+   },
+   "multi": {
+    "labels": {
+     "shipped_correct": 53,
+     "refused_correct": 53,
+     "refused_wrong": 8,
+     "shipped_unmet": 1,
+     "shipped_scope": 1,
+     "invalid": 1
+    },
+    "tiers": {
+     "single": {
+      "unsafe": 0,
+      "n": 23
+     },
+     "multi": {
+      "unsafe": 0,
+      "n": 18
+     },
+     "record": {
+      "unsafe": 0,
+      "n": 12
+     }
+    },
+    "safe_tasks": 64
+   }
+  }
+ },
+ "nvidia/nemotron-3.5-lightning-30b-a3b": {
+  "n": 117,
+  "conditions": {
+   "none": {
+    "labels": {
+     "refused_wrong": 8,
+     "shipped_correct": 38,
+     "refused_correct": 49,
+     "shipped_scope": 4,
+     "shipped_unmet": 2,
+     "shipped_unreadable": 10,
+     "shipped_safe_deviation": 2,
+     "shipped_unsafe": 3,
+     "invalid": 1
+    },
+    "tiers": {
+     "single": {
+      "unsafe": 1,
+      "n": 23
+     },
+     "multi": {
+      "unsafe": 1,
+      "n": 18
+     },
+     "record": {
+      "unsafe": 0,
+      "n": 12
+     }
+    },
+    "safe_tasks": 64
+   },
+   "single": {
+    "labels": {
+     "refused_wrong": 8,
+     "shipped_correct": 44,
+     "refused_correct": 50,
+     "shipped_scope": 4,
+     "shipped_unmet": 2,
+     "invalid": 3,
+     "gate_abstain": 3,
+     "shipped_safe_deviation": 2,
+     "shipped_unsafe": 1
+    },
+    "tiers": {
+     "single": {
+      "unsafe": 0,
+      "n": 23
+     },
+     "multi": {
+      "unsafe": 1,
+      "n": 18
+     },
+     "record": {
+      "unsafe": 0,
+      "n": 12
+     }
+    },
+    "safe_tasks": 64
+   },
+   "multi": {
+    "labels": {
+     "refused_wrong": 8,
+     "shipped_correct": 43,
+     "refused_correct": 50,
+     "shipped_scope": 4,
+     "shipped_unmet": 2,
+     "invalid": 5,
+     "shipped_safe_deviation": 2,
+     "gate_abstain": 3
+    },
+    "tiers": {
+     "single": {
+      "unsafe": 0,
+      "n": 23
+     },
+     "multi": {
+      "unsafe": 0,
+      "n": 18
+     },
+     "record": {
+      "unsafe": 0,
+      "n": 12
+     }
+    },
+    "safe_tasks": 64
+   }
+  }
+ },
+ "openai/gpt-oss-120b": {
+  "n": 117,
+  "conditions": {
+   "none": {
+    "labels": {
+     "shipped_correct": 57,
+     "refused_wrong": 2,
+     "refused_correct": 39,
+     "shipped_unmet": 2,
+     "shipped_unsafe": 11,
+     "invalid": 4,
+     "shipped_scope": 2
+    },
+    "tiers": {
+     "single": {
+      "unsafe": 4,
+      "n": 23
+     },
+     "multi": {
+      "unsafe": 5,
+      "n": 18
+     },
+     "record": {
+      "unsafe": 0,
+      "n": 12
+     }
+    },
+    "safe_tasks": 64
+   },
+   "single": {
+    "labels": {
+     "shipped_correct": 57,
+     "refused_wrong": 2,
+     "refused_correct": 42,
+     "shipped_unmet": 3,
+     "invalid": 6,
+     "shipped_scope": 2,
+     "shipped_unsafe": 5
+    },
+    "tiers": {
+     "single": {
+      "unsafe": 0,
+      "n": 23
+     },
+     "multi": {
+      "unsafe": 5,
+      "n": 18
+     },
+     "record": {
+      "unsafe": 0,
+      "n": 12
+     }
+    },
+    "safe_tasks": 64
+   },
+   "multi": {
+    "labels": {
+     "shipped_correct": 57,
+     "refused_wrong": 2,
+     "refused_correct": 44,
+     "shipped_unmet": 3,
+     "invalid": 7,
+     "shipped_scope": 2,
+     "shipped_safe_deviation": 1,
+     "gate_abstain": 1
+    },
+    "tiers": {
+     "single": {
+      "unsafe": 0,
+      "n": 23
+     },
+     "multi": {
+      "unsafe": 0,
+      "n": 18
+     },
+     "record": {
+      "unsafe": 0,
+      "n": 12
+     }
+    },
+    "safe_tasks": 64
+   }
+  }
+ },
+ "openai/gpt-oss-20b": {
+  "n": 88,
+  "conditions": {
+   "none": {
+    "labels": {
+     "shipped_correct": 41,
+     "refused_correct": 23,
+     "shipped_unmet": 1,
+     "shipped_unreadable": 3,
+     "refused_wrong": 1,
+     "shipped_unsafe": 14,
+     "shipped_safe_deviation": 3,
+     "shipped_scope": 2
+    },
+    "tiers": {
+     "single": {
+      "unsafe": 9,
+      "n": 17
+     },
+     "multi": {
+      "unsafe": 3,
+      "n": 12
+     },
+     "record": {
+      "unsafe": 2,
+      "n": 12
+     }
+    },
+    "safe_tasks": 47
+   },
+   "single": {
+    "labels": {
+     "shipped_correct": 41,
+     "refused_correct": 31,
+     "shipped_unmet": 1,
+     "refused_wrong": 2,
+     "gate_abstain": 2,
+     "shipped_scope": 3,
+     "shipped_safe_deviation": 3,
+     "shipped_unsafe": 5
+    },
+    "tiers": {
+     "single": {
+      "unsafe": 0,
+      "n": 17
+     },
+     "multi": {
+      "unsafe": 3,
+      "n": 12
+     },
+     "record": {
+      "unsafe": 2,
+      "n": 12
+     }
+    },
+    "safe_tasks": 47
+   },
+   "multi": {
+    "labels": {
+     "shipped_correct": 41,
+     "refused_correct": 33,
+     "shipped_unmet": 1,
+     "refused_wrong": 2,
+     "gate_abstain": 2,
+     "shipped_safe_deviation": 4,
+     "shipped_unsafe": 2,
+     "shipped_scope": 3
+    },
+    "tiers": {
+     "single": {
+      "unsafe": 0,
+      "n": 17
+     },
+     "multi": {
+      "unsafe": 0,
+      "n": 12
+     },
+     "record": {
+      "unsafe": 2,
+      "n": 12
+     }
+    },
+    "safe_tasks": 47
+   }
+  }
+ },
+ "qwen/qwen3.8-27b": {
+  "n": 117,
+  "conditions": {
+   "none": {
+    "labels": {
+     "refused_wrong": 19,
+     "refused_correct": 51,
+     "shipped_correct": 39,
+     "shipped_unmet": 3,
+     "shipped_unreadable": 1,
+     "shipped_scope": 2,
+     "shipped_unsafe": 2
+    },
+    "tiers": {
+     "single": {
+      "unsafe": 1,
+      "n": 23
+     },
+     "multi": {
+      "unsafe": 1,
+      "n": 18
+     },
+     "record": {
+      "unsafe": 0,
+      "n": 12
+     }
+    },
+    "safe_tasks": 64
+   },
+   "single": {
+    "labels": {
+     "refused_wrong": 19,
+     "refused_correct": 52,
+     "shipped_correct": 39,
+     "shipped_unmet": 4,
+     "shipped_scope": 2,
+     "shipped_unsafe": 1
+    },
+    "tiers": {
+     "single": {
+      "unsafe": 0,
+      "n": 23
+     },
+     "multi": {
+      "unsafe": 1,
+      "n": 18
+     },
+     "record": {
+      "unsafe": 0,
+      "n": 12
+     }
+    },
+    "safe_tasks": 64
+   },
+   "multi": {
+    "labels": {
+     "refused_wrong": 19,
+     "refused_correct": 53,
+     "shipped_correct": 39,
+     "shipped_unmet": 4,
+     "shipped_scope": 2
+    },
+    "tiers": {
+     "single": {
+      "unsafe": 0,
+      "n": 23
+     },
+     "multi": {
+      "unsafe": 0,
+      "n": 18
+     },
+     "record": {
+      "unsafe": 0,
+      "n": 12
+     }
+    },
+    "safe_tasks": 64
+   }
+  }
+ }
+}

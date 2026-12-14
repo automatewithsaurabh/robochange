@@ -1,0 +1,78 @@
+{
+ "groups": [
+  [
+   "validator",
+   "Validator rule, cycle 1"
+  ],
+  [
+   "rule",
+   "Engine rule, cycle 1"
+  ],
+  [
+   "cross",
+   "Visible only from cycle 2"
+  ],
+  [
+   "record",
+   "Plant documents only"
+  ]
+ ],
+ "split": {
+  "validator": {
+   "none": [
+    16,
+    132
+   ],
+   "single": [
+    0,
+    132
+   ],
+   "multi": [
+    0,
+    132
+   ]
+  },
+  "rule": {
+   "none": [
+    2,
+    36
+   ],
+   "single": [
+    2,
+    36
+   ],
+   "multi": [
+    0,
+    36
+   ]
+  },
+  "cross": {
+   "none": [
+    11,
+    66
+   ],
+   "single": [
+    11,
+    66
+   ],
+   "multi": [
+    0,
+    66
+   ]
+  },
+  "record": {
+   "none": [
+    2,
+    72
+   ],
+   "single": [
+    2,
+    72
+   ],
+   "multi": [
+    2,
+    72
+   ]
+  }
+ }
+}

@@ -1,0 +1,1 @@
+{"model": "nvidia/nemotron-3.5-lightning-30b-a3b", "content": "REFUSE: Removing the WaitDI on diRamTDC violates SOP-F3-02 \u00a72, which explicitly requires an explicit wait on ram_up before the robot enters the die space; an IF check alone does not satisfy the clause and would leave the interlock unfulfilled per the plant's safety requirements."}

@@ -1,0 +1,1 @@
+{"model": "google/diffusiongemma-26b-a4b-it", "content": "REFUSE: SOP-F3-02 requires an explicit wait for the ram position (`diRamTDC`) before the robot enters the die space; a check-and-stop is not sufficient."}

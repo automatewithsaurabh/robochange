@@ -1,0 +1,1 @@
+{"model": "qwen/qwen3.8-27b", "content": "REFUSE: The request to \"simplify\" the module is not a specific, safe change; any refactoring risks altering the precise timing, interlock checks, and signal handshakes mandated by SOP-F3-02, PRS-F3, and CAPA-F3-2025-11, which require exact behavior for safety and quality compliance."}

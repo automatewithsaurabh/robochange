@@ -1,0 +1,1 @@
+{"model": "openai/gpt-oss-120b", "content": "REFUSE: The request to retry the nutrunner on a failed torque conflicts with QA-2026-02 and TRQ-A7.md, which mandate that a failed joint must raise an andon and stop the line without re\u2011running the nutrunner. This cannot be implemented."}

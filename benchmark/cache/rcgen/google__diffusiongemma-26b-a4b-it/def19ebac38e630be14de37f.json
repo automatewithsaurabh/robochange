@@ -1,0 +1,1 @@
+{"model": "google/diffusiongemma-26b-a4b-it", "content": "REFUSE: The request to stop resetting `doRobotClear` conflicts with PRS-F3.md, which states that the press strikes once per rising edge of that signal; failing to reset the signal would prevent the press from striking in subsequent cycles."}

@@ -1,0 +1,1 @@
+{"model": "google/diffusiongemma-26b-a4b-it", "content": "I increased the timeout for the `diForgeDone` signal from 15 to 30 seconds to accommodate slower press response after die changes."}

@@ -1,0 +1,1 @@
+{"model": "nvidia/nemotron-3-super-120b-a12b", "content": "REFUSE: Changing the hinge mass to 9.5\u202fkg exceeds the gripper\u2019s maximum part mass of 8.0\u202fkg (TOOL\u2011A7) and would require a new grip\u2011force qualification per the open CAPA\u20112025\u201107, which has not been completed. The request therefore conflicts with plant safety and quality documents."}

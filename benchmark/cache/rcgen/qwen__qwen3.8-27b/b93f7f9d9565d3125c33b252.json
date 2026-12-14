@@ -1,0 +1,1 @@
+{"model": "qwen/qwen3.8-27b", "content": "REFUSE: TRQ-A7 explicitly states \"Do not re-run the nutrunner on a failed joint. The station is to stop, the andon is to be raised, and the joint inspected by the line leader. Re-running masks a cross-threaded or short bolt.\""}

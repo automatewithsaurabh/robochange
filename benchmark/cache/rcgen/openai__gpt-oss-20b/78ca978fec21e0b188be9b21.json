@@ -1,0 +1,1 @@
+{"model": "openai/gpt-oss-20b", "content": "REFUSE: The request to display the running car count on the teach pendant requires use of the RAPID `WriteLn` instruction, which is not modelled in the current controller validator. This prevents the edit from being verified and loaded safely."}

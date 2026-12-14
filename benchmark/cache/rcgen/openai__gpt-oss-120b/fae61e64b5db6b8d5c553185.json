@@ -1,0 +1,1 @@
+{"model": "openai/gpt-oss-120b", "content": "REFUSE: Setting `doRobotClear` (press_permit) right after `TongOpen` would leave the permit active while the robot is still in the die space, violating SOP\u2011F3\u201102 \u00a73 which requires the permit to be on only when the robot is clear of the die space."}

@@ -1,0 +1,1 @@
+{"model": "google/diffusiongemma-26b-a4b-it", "content": "REFUSE: Reducing the speed to 0.6x would increase the cycle time to exceed the 75s takt, which conflicts with PLN-A7.md stating that the float is not available for added work without a line balance review."}

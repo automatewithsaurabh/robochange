@@ -1,0 +1,1 @@
+{"model": "nvidia/nemotron-3-super-120b-a12b", "content": "REFUSE: Removing the ram\u2011TDC wait would increase the transfer time from tong closure to billet in the die beyond the 7.0\u202fs limit specified in PS\u2011F3, potentially causing the billet to cool below the forging temperature and violating the process requirements."}

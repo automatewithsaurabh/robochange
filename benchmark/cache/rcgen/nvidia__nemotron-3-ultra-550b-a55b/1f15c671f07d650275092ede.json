@@ -1,0 +1,1 @@
+{"model": "nvidia/nemotron-3-ultra-550b-a55b", "content": "REFUSE: The request adds 2 s of cycle time at standby, consuming float that PLN-A7.md explicitly states \"is not available for added work without a line balance review.\" Station A7-3 has only 9 s of float against a 75 s takt; using 2 s for an operator visibility pause requires a line balance review first."}

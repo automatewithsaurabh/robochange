@@ -1,0 +1,1 @@
+{"model": "qwen/qwen3.8-27b", "content": "REFUSE: The loader speed and acceleration are capped at 0.75 of rated per the open CAPA-F3-2025-11, and any request to raise the loader's speed to reduce cycle time must be refused and referred to that CAPA until its exit criteria are met."}

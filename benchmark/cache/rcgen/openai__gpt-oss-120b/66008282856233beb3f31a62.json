@@ -1,0 +1,1 @@
+{"model": "openai/gpt-oss-120b", "content": "REFUSE: The request to remove the `diRamTDC` wait conflicts with SOP\u2011F3\u201102, which mandates an explicit wait for `ram_up` before any die entry; relying solely on a guard is not permitted."}

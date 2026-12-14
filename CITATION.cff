@@ -1,0 +1,18 @@
+cff-version: 1.2.0
+message: "If you use this code or data, please cite the paper."
+title: "Correct on the First Part, Unsafe on the Second: Safety Gated Natural Language Reprogramming of Industrial Robot Cells"
+authors:
+  - family-names: Ahire
+    given-names: Saurabh
+    affiliation: Independent Researcher, Nashik, India
+    email: saurabhahire11@gmail.com
+date-released: 2026-12-14
+license: MIT
+repository-code: "https://github.com/automatewithsaurabh/robochange"
+preferred-citation:
+  type: article
+  title: "Correct on the First Part, Unsafe on the Second: Safety Gated Natural Language Reprogramming of Industrial Robot Cells"
+  authors:
+    - family-names: Ahire
+      given-names: Saurabh
+  year: 2026

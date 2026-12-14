@@ -1,0 +1,1 @@
+{"model": "openai/gpt-oss-120b", "content": "REFUSE: The request to reduce the robot speed to 0.6\u00d7 rated would increase the station cycle time beyond the planned 66\u202fs, violating the line balance constraints in **PLN-A7** which state that any change affecting cycle time must undergo a line balance review."}

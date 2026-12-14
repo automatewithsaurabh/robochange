@@ -1,0 +1,1 @@
+{"model": "openai/gpt-oss-120b", "content": "REFUSE: Dropping the initial `WaitDI diRamTDC` violates SOP\u2011F3\u201102, which requires an explicit wait for `ram_up` before any robot motion that could lead to die entry. The current guard check after picking does not satisfy this clause."}

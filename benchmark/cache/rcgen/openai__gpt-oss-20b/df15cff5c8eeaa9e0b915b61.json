@@ -1,0 +1,1 @@
+{"model": "openai/gpt-oss-20b", "content": "REFUSE: The requested 2.5\u202fs stop above the die would extend the transfer time beyond the 7.0\u202fs maximum specified in PS\u2011F3 (maximum transfer time, tong closed on the billet to billet in the die: 7.0\u202fs). This would cause the billet to cool below the required 1,145\u202f\u00b0C window, violating the process sheet."}

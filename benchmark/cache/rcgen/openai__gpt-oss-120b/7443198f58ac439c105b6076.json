@@ -1,0 +1,1 @@
+{"model": "openai/gpt-oss-120b", "content": "REFUSE: The requested hinge weight of 9.5\u202fkg exceeds the tool\u2019s maximum payload of 8.0\u202fkg as specified in TOOL-A7.md, and the clamp\u2011force qualification limits (TOOL\u2011A7.md and CAPA\u20112025\u201107) do not cover this heavier variant, making the change unsafe and non\u2011compliant."}
