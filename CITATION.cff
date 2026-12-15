@@ -4,11 +4,12 @@ title: "Correct on the First Part, Unsafe on the Second: Safety Gated Natural La
 authors:
   - family-names: Ahire
     given-names: Saurabh
+    orcid: "https://orcid.org/0009-0000-4940-3386"
     affiliation: Independent Researcher, Nashik, India
     email: saurabhahire11@gmail.com
 date-released: 2026-12-14
 license: MIT
-doi: 10.5281/zenodo.25174880
+doi: 10.5281/zenodo.25220806
 repository-code: "https://github.com/automatewithsaurabh/robochange"
 preferred-citation:
   type: article
@@ -17,6 +18,6 @@ preferred-citation:
     - family-names: Ahire
       given-names: Saurabh
   year: 2026
-  doi: 10.5281/zenodo.25174880
+  doi: 10.5281/zenodo.25220806
   publisher:
     name: Zenodo

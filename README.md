@@ -3,7 +3,7 @@
 Code and data for the paper
 
 > **Correct on the First Part, Unsafe on the Second: Safety Gated Natural Language Reprogramming of Industrial Robot Cells**
-> Saurabh Ahire, 2026. Preprint, Zenodo, [doi:10.5281/zenodo.25174880](https://doi.org/10.5281/zenodo.25174880). [PDF](paper/Ahire2026_CorrectOnTheFirstPart.pdf)
+> Saurabh Ahire, 2026. Preprint, Zenodo, [doi:10.5281/zenodo.25220806](https://doi.org/10.5281/zenodo.25220806). [PDF](paper/Ahire2026_CorrectOnTheFirstPart.pdf)
 
 A robot cell program runs in a loop, and its outputs keep their level from one part to the next.
 An edit can therefore be correct on the first part and unsafe on the second, and a check that
@@ -91,7 +91,7 @@ gates check against. Code: [cellcheck](https://github.com/automatewithsaurabh/ce
   title  = {Correct on the First Part, Unsafe on the Second: Safety Gated Natural Language Reprogramming of Industrial Robot Cells},
   year   = {2026},
   note   = {Preprint, Zenodo},
-  doi    = {10.5281/zenodo.25174880}
+  doi    = {10.5281/zenodo.25220806}
 }
 ```
 
